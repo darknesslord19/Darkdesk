@@ -163,7 +163,9 @@ class _PeerTabPageState extends State<PeerTabPage>
           return ReorderableDragStartListener(
               key: ValueKey(t),
               index: counter,
-              child: Obx(() => Tooltip(
+              child: Obx(() {
+                final hovered = hover.value;
+                return Tooltip(
                     preferBelow: false,
                     message: model.tabTooltip(t),
                     onTriggered: isMobile ? mobileShowTabVisibilityMenu : null,
@@ -191,7 +193,7 @@ class _PeerTabPageState extends State<PeerTabPage>
                                           : const Color(0xFF8D96AA))),
                             )
                           : Container(
-                              decoration: (hover.value
+                              decoration: (hovered
                                   ? (selected ? decoBorder : deco)
                                   : (selected ? decoBorder : null)),
                               child: Icon(model.tabIcon(t), color: color)
@@ -206,7 +208,8 @@ class _PeerTabPageState extends State<PeerTabPage>
                             },
                       onHover: (value) => hover.value = value,
                     ),
-                  )));
+                  );
+              }));
         }).toList());
   }
 

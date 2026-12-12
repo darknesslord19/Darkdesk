@@ -257,6 +257,16 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         color: Colors.white, fontWeight: FontWeight.bold))));
   }
 
+  BoxDecoration _fieldDecoration(BuildContext context) {
+    if (DarkdeskTheme.of(context) == null) {
+      return BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(13),
+      );
+    }
+    return DarkdeskTheme.well(context, focused: _idFocusNode.hasFocus);
+  }
+
   /// UI for the remote ID TextField.
   /// Search for a peer and connect to it if the id exists.
   Widget _buildRemoteIDTextField() {
@@ -264,18 +274,20 @@ class _ConnectionPageState extends State<ConnectionPage> {
       height: 84,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: DarkdeskTheme.of(context) == null
-                ? Theme.of(context).cardColor
-                : Theme.of(context).scaffoldBackgroundColor,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
-            border: DarkdeskTheme.of(context) == null
-                ? null
-                : Border.all(color: Colors.white10),
+        child: ListenableBuilder(
+          listenable: _idFocusNode,
+          builder: (context, child) => Container(
+            decoration: _fieldDecoration(context),
+            child: child,
           ),
           child: Row(
             children: <Widget>[
+              if (DarkdeskTheme.of(context) != null)
+                Padding(
+                  padding: const EdgeInsets.only(left: 14),
+                  child: Icon(Icons.link,
+                      color: Theme.of(context).colorScheme.secondary),
+                ),
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.only(left: 16, right: 16),
@@ -358,7 +370,10 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         decoration: InputDecoration(
                           labelText: translate('Remote ID'),
                           // hintText: 'Enter your remote ID',
+                          filled: false,
                           border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
                           helperStyle: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,

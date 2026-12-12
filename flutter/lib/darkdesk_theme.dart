@@ -114,7 +114,21 @@ class DarkdeskTheme {
         side: const BorderSide(color: Colors.white10));
     final switchColor = MaterialStateProperty.resolveWith<Color?>((states) =>
         states.contains(MaterialState.selected) ? p.accent : null);
+    OutlineInputBorder field(Color color) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: 1.5),
+        );
     return base.copyWith(
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        isDense: true,
+        fillColor: Color.lerp(p.background, Colors.black, 0.3),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: field(p.accent.withOpacity(0.35)),
+        enabledBorder: field(p.accent.withOpacity(0.35)),
+        focusedBorder: field(p.accent),
+      ),
       primaryColor: p.accent,
       scaffoldBackgroundColor: p.background,
       canvasColor: p.surface,
@@ -171,6 +185,35 @@ class DarkdeskTheme {
           Color.lerp(surface, accent, 0.22)!,
         ],
       ),
+    );
+  }
+
+  /// A sunken box for text input: darker at the top, lit rim, soft shadow.
+  static BoxDecoration well(BuildContext context, {bool focused = false}) {
+    final accent = Theme.of(context).colorScheme.secondary;
+    final background = Theme.of(context).scaffoldBackgroundColor;
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(
+          width: 1.5,
+          color: focused ? accent : accent.withOpacity(0.35)),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color.lerp(background, Colors.black, 0.45)!,
+          Color.lerp(background, Colors.white, 0.04)!,
+        ],
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: focused
+              ? accent.withOpacity(0.35)
+              : Colors.black.withOpacity(0.45),
+          blurRadius: 10,
+          offset: const Offset(0, 4),
+        ),
+      ],
     );
   }
 
