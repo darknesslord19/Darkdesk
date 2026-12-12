@@ -14,6 +14,7 @@ import 'package:visibility_detector/visibility_detector.dart';
 import 'package:window_manager/window_manager.dart';
 
 import '../../common.dart';
+import '../../darkdesk_theme.dart';
 import '../../models/peer_model.dart';
 import '../../models/platform_model.dart';
 import 'peer_card.dart';
@@ -263,7 +264,20 @@ class _PeersViewState extends State<_PeersView>
             // We should avoid too many rebuilds. Win10(Some machines) on Flutter 3.19.6.
             // Continuous rebuilds of `ListView.builder` will cause memory leak.
             // Simple demo can reproduce this issue.
-            final Widget child = Obx(() => stateGlobal.isPortrait.isTrue
+            final grid = isAndroid && DarkdeskTheme.of(context) != null;
+            final Widget child = Obx(() => stateGlobal.isPortrait.isTrue && grid
+                ? GridView.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 2,
+                            mainAxisExtent: 140,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 10),
+                    itemCount: peers.length,
+                    itemBuilder: (BuildContext context, int index) =>
+                        buildOnePeer(peers[index], true),
+                  )
+                : stateGlobal.isPortrait.isTrue
                 ? ListView.builder(
                     itemCount: peers.length,
                     itemBuilder: (BuildContext context, int index) {

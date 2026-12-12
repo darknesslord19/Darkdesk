@@ -76,15 +76,18 @@ class HomePageState extends State<HomePage> {
         child: Scaffold(
           // backgroundColor: MyTheme.grayBg,
           appBar: AppBar(
-            centerTitle: true,
+            centerTitle: DarkdeskTheme.of(context) == null,
+            toolbarHeight: 66,
             title: appTitle(),
             actions: _pages.elementAt(_selectedIndex).appBarActions,
           ),
           bottomNavigationBar: _floating(context, BottomNavigationBar(
             key: navigationBarKey,
             items: _pages
-                .map((page) =>
-                    BottomNavigationBarItem(icon: page.icon, label: page.title))
+                .map((page) => BottomNavigationBarItem(
+                    icon: _navIcon(page.icon, false),
+                    activeIcon: _navIcon(page.icon, true),
+                    label: page.title))
                 .toList(),
             currentIndex: _selectedIndex,
             type: BottomNavigationBarType.fixed,
@@ -105,6 +108,20 @@ class HomePageState extends State<HomePage> {
           )),
           body: _pages.elementAt(_selectedIndex),
         ));
+  }
+
+  Widget _navIcon(Widget icon, bool active) {
+    if (DarkdeskTheme.of(context) == null) return icon;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      decoration: BoxDecoration(
+        color: active
+            ? Theme.of(context).colorScheme.secondary.withOpacity(0.16)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: icon,
+    );
   }
 
   Widget _floating(BuildContext context, Widget bar) {
@@ -169,10 +186,37 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
+    final accent = Theme.of(context).colorScheme.secondary;
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      DarkdeskTheme.iconTile(context, Icons.desktop_windows_outlined),
-      const SizedBox(width: 10),
-      const Text('Darkdesk'),
+      Container(
+        width: 42,
+        height: 42,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [accent, Color.lerp(Colors.black, accent, 0.35)!],
+          ),
+        ),
+        child: const Icon(Icons.desktop_windows_outlined,
+            color: Colors.white, size: 22),
+      ),
+      const SizedBox(width: 12),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Darkdesk',
+              style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+          ListenableBuilder(
+            listenable: gFFI.serverModel,
+            builder: (context, _) => Text(
+              gFFI.serverModel.isStart ? '● Servis açık' : '○ Servis kapalı',
+              style: const TextStyle(fontSize: 12, color: Color(0xFF8D96AA)),
+            ),
+          ),
+        ],
+      ),
     ]);
   }
 }

@@ -212,6 +212,9 @@ class _ServerPageState extends State<ServerPage> {
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         buildPresetPasswordWarningMobile(),
+                        if (DarkdeskTheme.of(context) != null &&
+                            gFFI.serverModel.isStart)
+                          _runningHero(context, serverModel),
                         gFFI.serverModel.isStart
                             ? ServerInfo()
                             : ServiceNotRunningNotification(),
@@ -225,6 +228,52 @@ class _ServerPageState extends State<ServerPage> {
   }
 }
 
+Widget _runningHero(BuildContext context, ServerModel serverModel) {
+  final canStop = serverModel.mediaOk &&
+      !(isAndroid &&
+          bind.mainGetBuildinOption(key: kOptionHideStopService) == 'Y');
+  return _heroCard(context, translate('Share screen'), translate('Ready'),
+      null, canStop ? translate('Stop service') : null,
+      serverModel.toggleService);
+}
+
+Widget _heroCard(BuildContext context, String label, String title, String? tip,
+    String? button, VoidCallback onPressed) {
+  return Container(
+    width: double.infinity,
+    margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+    padding: const EdgeInsets.all(18),
+    decoration: DarkdeskTheme.hero(context),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label,
+            style: const TextStyle(fontSize: 12, color: Colors.white70)),
+        const SizedBox(height: 4),
+        Text(title,
+            style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Colors.white)),
+        if (tip != null)
+          Text(tip,
+              style: const TextStyle(fontSize: 12, color: Colors.white70)),
+        if (button != null) ...[
+          const SizedBox(height: 12),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white24,
+                foregroundColor: Colors.white,
+                shape: const StadiumBorder()),
+            onPressed: onPressed,
+            child: Text(button),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
 void checkService() async {
   gFFI.invokeMethod("check_service");
 }
@@ -235,6 +284,25 @@ class ServiceNotRunningNotification extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final serverModel = Provider.of<ServerModel>(context);
+
+    void start() {
+      if (gFFI.userModel.userName.value.isEmpty &&
+          bind.mainGetLocalOption(key: "show-scam-warning") != "N") {
+        showScamWarning(context, serverModel);
+      } else {
+        serverModel.toggleService();
+      }
+    }
+
+    if (DarkdeskTheme.of(context) != null) {
+      return _heroCard(
+          context,
+          translate('Share screen'),
+          translate("Service is not running"),
+          translate("android_start_service_tip"),
+          translate("Start service"),
+          start);
+    }
 
     return PaddingCard(
         title: translate("Service is not running"),
@@ -630,7 +698,9 @@ class _PermissionCheckerState extends State<PermissionChecker> {
     return PaddingCard(
         title: translate("Permissions"),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          serverModel.mediaOk && !hideStopService
+          serverModel.mediaOk &&
+                  !hideStopService &&
+                  DarkdeskTheme.of(context) == null
               ? ElevatedButton.icon(
                       style: ButtonStyle(
                           backgroundColor:
@@ -705,6 +775,14 @@ class PermissionRow extends StatelessWidget {
   final VoidCallback onPressed;
   final bool enabled;
 
+  String get _hint {
+    if (name == translate("Screen Capture")) return 'Karşı taraf ekranını görür';
+    if (name == translate("Input Control")) return 'Dokunma ve yazma izni';
+    if (name == translate("Transfer file")) return 'Dosya gönder ve al';
+    if (name == translate("Audio Capture")) return 'Cihaz sesini aktar';
+    return 'Kopyalanan metni paylaş';
+  }
+
   IconData get _icon {
     if (name == translate("Screen Capture")) return Icons.screen_share_outlined;
     if (name == translate("Input Control")) return Icons.touch_app_outlined;
@@ -721,6 +799,11 @@ class PermissionRow extends StatelessWidget {
         contentPadding: EdgeInsets.all(0),
         secondary: DarkdeskTheme.iconTile(context, _icon),
         title: Text(name),
+        subtitle: DarkdeskTheme.of(context) == null
+            ? null
+            : Text(_hint,
+                style:
+                    const TextStyle(fontSize: 12, color: Color(0xFF8D96AA))),
         value: isOk,
         onChanged: enabled
             ? (bool value) {
@@ -875,7 +958,9 @@ class PaddingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final children = [child];
-    if (title != null) {
+    final outside =
+        DarkdeskTheme.of(context) != null && title != null && titleIcon == null;
+    if (title != null && !outside) {
       children.insert(
           0,
           Padding(
@@ -893,7 +978,7 @@ class PaddingCard extends StatelessWidget {
                 ],
               )));
     }
-    return SizedBox(
+    final card = SizedBox(
         width: double.maxFinite,
         child: Card(
           shape: DarkdeskTheme.of(context) != null
@@ -910,6 +995,11 @@ class PaddingCard extends StatelessWidget {
             ),
           ),
         ));
+    if (!outside) return card;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [DarkdeskTheme.label(Text(title!)), card],
+    );
   }
 }
 

@@ -127,8 +127,8 @@ class DarkdeskTheme {
         shadowColor: Colors.transparent,
       ),
       cardTheme: CardTheme(color: p.surface, elevation: 0, shape: cardShape),
-      bottomNavigationBarTheme:
-          BottomNavigationBarThemeData(backgroundColor: p.surface),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+          backgroundColor: p.surface, elevation: 0),
       colorScheme: base.colorScheme.copyWith(
           primary: p.accent,
           secondary: p.accent,
@@ -187,7 +187,111 @@ class DarkdeskTheme {
     );
   }
 
-  /// Puts the tiles of a settings section into a rounded card.
+  /// Small grey heading above a card.
+  static Widget label(Widget title) => Padding(
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 0),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(
+            fontSize: 12,
+            letterSpacing: 0.8,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF8D96AA),
+          ),
+          child: title,
+        ),
+      );
+
+  static Widget card(BuildContext context, List<Widget> rows) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+      child: Material(
+        color: Theme.of(context).cardColor,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Colors.white10),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              const Divider(
+                  height: 1,
+                  indent: 16,
+                  endIndent: 16,
+                  color: Colors.white10),
+            rows[i],
+          ],
+        ]),
+      ),
+    );
+  }
+
+  static Widget _row(BuildContext context, SettingsTile tile) {
+    final isSwitch = tile.tileType == SettingsTileType.switchTile;
+    final toggle = tile.enabled ? tile.onToggle : null;
+    final press = tile.enabled ? tile.onPressed : null;
+    final subtitle = tile.description ?? tile.value;
+    final accent = Theme.of(context).colorScheme.secondary;
+    VoidCallback? onTap;
+    if (press != null) {
+      onTap = () => press(context);
+    } else if (isSwitch && toggle != null) {
+      onTap = () => toggle(!(tile.initialValue ?? false));
+    }
+    return Opacity(
+      opacity: tile.enabled ? 1 : 0.5,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(children: [
+            Container(
+              width: 38,
+              height: 38,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: accent.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: IconTheme(
+                data: IconThemeData(color: accent, size: 20),
+                child: tile.leading ?? const Icon(Icons.tune),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DefaultTextStyle.merge(
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w600),
+                    child: tile.title,
+                  ),
+                  if (subtitle != null)
+                    DefaultTextStyle.merge(
+                      style: const TextStyle(
+                          fontSize: 12, color: Color(0xFF8D96AA)),
+                      child: subtitle,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (isSwitch)
+              Switch(
+                  value: tile.initialValue ?? false, onChanged: toggle)
+            else if (tile.trailing != null)
+              tile.trailing!
+            else if (press != null)
+              const Icon(Icons.chevron_right, color: Color(0xFF8D96AA)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// Draws a settings section as a heading and a rounded card of rows.
   static AbstractSettingsSection section(
       BuildContext context, AbstractSettingsSection section) {
     if (of(context) == null || section is! SettingsSection) return section;
@@ -196,29 +300,11 @@ class DarkdeskTheme {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (title != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
-              child: DefaultTextStyle.merge(
-                style: TextStyle(
-                  color: of(context)!.accent,
-                  fontWeight: FontWeight.bold,
-                ),
-                child: title,
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-            child: Material(
-              color: of(context)!.surface,
-              clipBehavior: Clip.antiAlias,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-                side: const BorderSide(color: Colors.white12),
-              ),
-              child: SettingsSection(tiles: section.tiles),
-            ),
-          ),
+          if (title != null) label(title),
+          card(context, [
+            for (final tile in section.tiles)
+              tile is SettingsTile ? _row(context, tile) : tile,
+          ]),
         ],
       ),
     );

@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../mobile/pages/home_page.dart';
+import '../../darkdesk_theme.dart';
 
 enum ChatPageType {
   mobileMain,
@@ -93,6 +94,36 @@ class ChatPage extends StatelessWidget implements PageShape {
                                 (e) => e.id == chatModel.currentKey.connId)
                             ?.disconnected ==
                         true;
+            if (type == ChatPageType.mobileMain &&
+                readOnly &&
+                DarkdeskTheme.of(context) != null &&
+                (chatModel.messages[chatModel.currentKey]?.chatMessages
+                        .isEmpty ??
+                    true)) {
+              return Align(
+                alignment: Alignment.topCenter,
+                child: DarkdeskTheme.card(context, [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 34),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        DarkdeskTheme.iconTile(
+                            context, Icons.chat_bubble_outline),
+                        const SizedBox(height: 14),
+                        const Text('Henüz mesaj yok',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 4),
+                        const Text('Bir oturum başladığında sohbet burada görünür.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                                fontSize: 13, color: Color(0xFF8D96AA))),
+                      ]),
+                    ),
+                  ),
+                ]),
+              );
+            }
             return Stack(
               children: [
                 LayoutBuilder(builder: (context, constraints) {

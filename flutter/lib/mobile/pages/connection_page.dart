@@ -89,8 +89,13 @@ class _ConnectionPageState extends State<ConnectionPage> {
           if (!bind.isCustomClient() && !isIOS)
             Obx(() => _buildUpdateUI(stateGlobal.updateUrl.value)),
           if (isAndroid) _buildMyIdCard(),
-          _buildRemoteIDTextField(),
-          _buildConnectButtons(),
+          if (DarkdeskTheme.of(context) == null)
+            _buildRemoteIDTextField()
+          else ...[
+            _buildConnectCard(),
+            DarkdeskTheme.label(const Text('CİHAZLAR')),
+            const SizedBox(height: 8),
+          ],
         ])),
         SliverToBoxAdapter(
           child: SizedBox(
@@ -147,27 +152,59 @@ class _ConnectionPageState extends State<ConnectionPage> {
     );
   }
 
-  Widget _buildConnectButtons() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),
-      child: Row(children: [
-        Expanded(
-          child: ElevatedButton.icon(
-            icon: const Icon(Icons.arrow_forward),
-            label: Text(translate('Connect')),
-            onPressed: onConnect,
-          ),
-        ),
-        const SizedBox(width: 10),
+  Widget _buildConnectCard() {
+    Widget ghost(IconData icon, String label, VoidCallback onPressed) =>
         Expanded(
           child: OutlinedButton.icon(
-            icon: const Icon(Icons.folder_outlined),
-            label: Text(translate('Transfer file')),
-            onPressed: () =>
-                connect(context, _idController.id, isFileTransfer: true),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: Colors.transparent,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13)),
+            ),
+            icon: Icon(icon, size: 18),
+            label: Text(label, overflow: TextOverflow.ellipsis),
+            onPressed: onPressed,
           ),
-        ),
-      ]),
+        );
+    return Container(
+      margin: const EdgeInsets.fromLTRB(2, 8, 2, 0),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: Colors.white10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Uzak cihaza bağlan',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          _buildRemoteIDTextField(),
+          SizedBox(
+            height: 48,
+            child: ElevatedButton(
+              onPressed: onConnect,
+              child: Text(translate('Connect'),
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(children: [
+            ghost(
+                Icons.folder_outlined,
+                translate('Transfer file'),
+                () => connect(context, _idController.id,
+                    isFileTransfer: true)),
+            const SizedBox(width: 8),
+            ghost(
+                Icons.videocam_outlined,
+                'Kamera',
+                () => connect(context, _idController.id,
+                    isViewCamera: true)),
+          ]),
+        ],
+      ),
     );
   }
 
@@ -229,8 +266,10 @@ class _ConnectionPageState extends State<ConnectionPage> {
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
         child: Ink(
           decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.all(Radius.circular(22)),
+            color: DarkdeskTheme.of(context) == null
+                ? Theme.of(context).cardColor
+                : Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: BorderRadius.all(Radius.circular(16)),
             border: DarkdeskTheme.of(context) == null
                 ? null
                 : Border.all(color: Colors.white10),
@@ -308,11 +347,13 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         onChanged: (String text) {
                           _idController.id = text;
                         },
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'WorkSans',
                           fontWeight: FontWeight.bold,
-                          fontSize: 30,
-                          color: MyTheme.idColor,
+                          fontSize: DarkdeskTheme.of(context) == null ? 30 : 22,
+                          color: DarkdeskTheme.of(context) == null
+                              ? MyTheme.idColor
+                              : Colors.white,
                         ),
                         decoration: InputDecoration(
                           labelText: translate('Remote ID'),
@@ -412,7 +453,7 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         },
                         icon: Icon(Icons.clear, color: MyTheme.darkGray)),
                   )),
-              SizedBox(
+              if (DarkdeskTheme.of(context) == null) SizedBox(
                 width: 60,
                 height: 60,
                 child: IconButton(

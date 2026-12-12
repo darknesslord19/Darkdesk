@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 
 import '../../common.dart';
+import '../../darkdesk_theme.dart';
 import '../../common/formatter/id_formatter.dart';
 import '../../models/peer_model.dart';
 import '../../models/platform_model.dart';
@@ -83,8 +84,57 @@ class _PeerCardState extends State<_PeerCard>
         child: child);
   }
 
+  Widget _buildGridPortrait(Peer peer) {
+    final name = peer.alias.isNotEmpty
+        ? peer.alias
+        : peer.hostname.isNotEmpty
+            ? peer.hostname
+            : formatID(peer.id);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: gestureDetector(
+        child: Container(
+          color: Colors.transparent,
+          padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                DarkdeskTheme.iconTile(
+                    context,
+                    peer.platform == 'Android'
+                        ? Icons.smartphone
+                        : Icons.computer),
+                const Spacer(),
+                checkBoxOrActionMorePortrait(peer),
+              ]),
+              const Spacer(),
+              Text(name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 14)),
+              Row(children: [
+                getOnline(6, peer.online),
+                Expanded(
+                  child: Text(peer.platform,
+                      maxLines: 1,
+                      style: const TextStyle(
+                          fontSize: 12, color: Color(0xFF8D96AA))),
+                ),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildPortrait() {
     final peer = super.widget.peer;
+    if (isAndroid && DarkdeskTheme.of(context) != null) {
+      return _buildGridPortrait(peer);
+    }
     return Card(
         margin: EdgeInsets.symmetric(horizontal: 2),
         child: gestureDetector(
