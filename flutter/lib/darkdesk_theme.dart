@@ -4,6 +4,7 @@ import 'package:settings_ui/settings_ui.dart';
 
 import 'common.dart';
 import 'consts.dart';
+import 'desktop/widgets/refresh_wrapper.dart';
 import 'models/platform_model.dart';
 
 const String kOptionDarkdeskTheme = 'darkdesk-theme';
@@ -96,7 +97,10 @@ class DarkdeskTheme {
 
   static Future<void> select(String id) async {
     await bind.mainSetLocalOption(key: kOptionDarkdeskTheme, value: id);
-    Get.changeTheme(current());
+    // Get.changeTheme would fill the light slot here, so rebuild the app, which
+    // reads current() again.
+    final context = Get.context;
+    if (context != null) RefreshWrapper.of(context)?.rebuild();
   }
 
   static ThemeData current() {
@@ -205,8 +209,13 @@ class DarkdeskTheme {
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
+            child: Material(
+              color: of(context)!.surface,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(22),
+                side: const BorderSide(color: Colors.white12),
+              ),
               child: SettingsSection(tiles: section.tiles),
             ),
           ),

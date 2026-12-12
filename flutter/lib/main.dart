@@ -500,7 +500,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
               ? '${bind.mainGetAppNameSync()} Web Client V2 (Preview)'
               : bind.mainGetAppNameSync(),
           theme: MyTheme.lightTheme,
-          darkTheme: MyTheme.darkTheme,
+          darkTheme: DarkdeskTheme.current(),
           themeMode: MyTheme.currentThemeMode(),
           home: isDesktop
               ? const DesktopTabPage()
