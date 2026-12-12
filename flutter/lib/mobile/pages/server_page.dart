@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import '../../common.dart';
 import '../../common/widgets/dialog.dart';
 import '../../consts.dart';
+import '../../darkdesk_theme.dart';
 import '../../models/platform_model.dart';
 import '../../models/server_model.dart';
 import '../../utils/android_documents.dart';
@@ -704,11 +705,21 @@ class PermissionRow extends StatelessWidget {
   final VoidCallback onPressed;
   final bool enabled;
 
+  IconData get _icon {
+    if (name == translate("Screen Capture")) return Icons.screen_share_outlined;
+    if (name == translate("Input Control")) return Icons.touch_app_outlined;
+    if (name == translate("Transfer file")) return Icons.folder_outlined;
+    if (name == translate("Audio Capture")) return Icons.mic_none;
+    if (name == translate("Enable clipboard")) return Icons.content_paste;
+    return Icons.tune;
+  }
+
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
         visualDensity: VisualDensity.compact,
         contentPadding: EdgeInsets.all(0),
+        secondary: DarkdeskTheme.iconTile(context, _icon),
         title: Text(name),
         value: isOk,
         onChanged: enabled
@@ -885,9 +896,11 @@ class PaddingCard extends StatelessWidget {
     return SizedBox(
         width: double.maxFinite,
         child: Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(13),
-          ),
+          shape: DarkdeskTheme.of(context) != null
+              ? null
+              : RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13),
+                ),
           margin: const EdgeInsets.fromLTRB(12.0, 10.0, 12.0, 0),
           child: Padding(
             padding:

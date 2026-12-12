@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:auto_size_text_field/auto_size_text_field.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/formatter/id_formatter.dart';
 import 'package:flutter_hbb/common/widgets/connection_page_title.dart';
 import 'package:flutter_hbb/models/state_model.dart';
@@ -14,6 +15,7 @@ import '../../common.dart';
 import '../../common/widgets/peer_tab_page.dart';
 import '../../common/widgets/autocomplete.dart';
 import '../../consts.dart';
+import '../../darkdesk_theme.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import 'home_page.dart';
@@ -86,14 +88,87 @@ class _ConnectionPageState extends State<ConnectionPage> {
             delegate: SliverChildListDelegate([
           if (!bind.isCustomClient() && !isIOS)
             Obx(() => _buildUpdateUI(stateGlobal.updateUrl.value)),
+          if (isAndroid) _buildMyIdCard(),
           _buildRemoteIDTextField(),
+          _buildConnectButtons(),
         ])),
-        SliverFillRemaining(
-          hasScrollBody: true,
-          child: PeerTabPage(),
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.6,
+            child: PeerTabPage(),
+          ),
         )
       ],
     ).marginOnly(top: 2, left: 10, right: 10);
+  }
+
+  late final Future<String> _myId = bind.mainGetMyId();
+
+  Widget _buildMyIdCard() {
+    return FutureBuilder<String>(
+      future: _myId,
+      builder: (context, snapshot) {
+        final id = snapshot.data ?? '';
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(2, 8, 2, 4),
+          padding: const EdgeInsets.all(18),
+          decoration: DarkdeskTheme.hero(context),
+          child: Row(children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(translate('Your Device'),
+                      style: const TextStyle(
+                          fontSize: 12, color: Colors.white70)),
+                  const SizedBox(height: 4),
+                  Text(id.isEmpty ? '...' : formatID(id),
+                      style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.2,
+                          color: Colors.white)),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.copy_outlined, color: Colors.white),
+              onPressed: id.isEmpty
+                  ? null
+                  : () {
+                      Clipboard.setData(ClipboardData(text: id));
+                      showToast(translate('Copied'));
+                    },
+            ),
+          ]),
+        );
+      },
+    );
+  }
+
+  Widget _buildConnectButtons() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),
+      child: Row(children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            icon: const Icon(Icons.arrow_forward),
+            label: Text(translate('Connect')),
+            onPressed: onConnect,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: OutlinedButton.icon(
+            icon: const Icon(Icons.folder_outlined),
+            label: Text(translate('Transfer file')),
+            onPressed: () =>
+                connect(context, _idController.id, isFileTransfer: true),
+          ),
+        ),
+      ]),
+    );
   }
 
   /// Callback for the connect button.
@@ -155,7 +230,10 @@ class _ConnectionPageState extends State<ConnectionPage> {
         child: Ink(
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.all(Radius.circular(13)),
+            borderRadius: BorderRadius.all(Radius.circular(22)),
+            border: DarkdeskTheme.of(context) == null
+                ? null
+                : Border.all(color: Colors.white10),
           ),
           child: Row(
             children: <Widget>[

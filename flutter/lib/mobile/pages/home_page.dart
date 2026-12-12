@@ -4,6 +4,7 @@ import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/web/settings_page.dart';
 import 'package:get/get.dart';
 import '../../common.dart';
+import '../../darkdesk_theme.dart';
 import '../../common/widgets/chat_page.dart';
 import '../../models/platform_model.dart';
 import '../../models/state_model.dart';
@@ -79,7 +80,7 @@ class HomePageState extends State<HomePage> {
             title: appTitle(),
             actions: _pages.elementAt(_selectedIndex).appBarActions,
           ),
-          bottomNavigationBar: BottomNavigationBar(
+          bottomNavigationBar: _floating(context, BottomNavigationBar(
             key: navigationBarKey,
             items: _pages
                 .map((page) =>
@@ -101,9 +102,27 @@ class HomePageState extends State<HomePage> {
                 }
               }
             }),
-          ),
+          )),
           body: _pages.elementAt(_selectedIndex),
         ));
+  }
+
+  Widget _floating(BuildContext context, Widget bar) {
+    final preset = DarkdeskTheme.of(context);
+    if (preset == null) return bar;
+    return SafeArea(
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: preset.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white10),
+        ),
+        child: MediaQuery.removePadding(
+            context: context, removeBottom: true, child: bar),
+      ),
+    );
   }
 
   Widget appTitle() {
@@ -150,7 +169,11 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
-    return const Text('Darkdesk');
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      DarkdeskTheme.iconTile(context, Icons.desktop_windows_outlined),
+      const SizedBox(width: 10),
+      const Text('Darkdesk'),
+    ]);
   }
 }
 

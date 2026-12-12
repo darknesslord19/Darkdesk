@@ -1107,7 +1107,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             )
           ],
         ),
-      ],
+      ].map((e) => DarkdeskTheme.section(context, e)).toList(),
     );
     return settings;
   }
@@ -1216,18 +1216,44 @@ void showThemeSettings(OverlayDialogManager dialogManager) async {
         getRadio(Text(translate('Follow System')), ThemeMode.system, themeMode,
             isOptFixed ? null : setTheme),
         const Divider(),
-        getRadio(Text('Klasik Koyu'), 'none', preset,
-            isOptFixed ? null : setPreset),
-        for (final p in DarkdeskTheme.presets)
-          getRadio(
-              Row(children: [
-                CircleAvatar(radius: 8, backgroundColor: p.accent),
-                const SizedBox(width: 8),
-                Flexible(child: Text(p.name)),
-              ]),
-              p.id,
-              preset,
-              isOptFixed ? null : setPreset),
+        Wrap(spacing: 8, runSpacing: 10, children: [
+          for (final p in [null, ...DarkdeskTheme.presets])
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: isOptFixed ? null : () => setPreset(p?.id ?? 'none'),
+              child: SizedBox(
+                width: 60,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    alignment: Alignment.bottomCenter,
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: p?.surface ?? const Color(0xFF24252B),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                          width: 2,
+                          color: preset == (p?.id ?? 'none')
+                              ? p?.accent ?? MyTheme.accent
+                              : Colors.white24),
+                    ),
+                    child: Container(
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: p?.accent ?? MyTheme.accent,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(p?.name ?? 'Klasik',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 10)),
+                ]),
+              ),
+            ),
+        ]),
       ]),
     );
   }, backDismiss: true, clickMaskDismiss: true);

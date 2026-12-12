@@ -40,6 +40,46 @@ class DarkdeskTheme {
         Color(0xFF1E2025), Color(0xFF7C8AA5)),
     DarkdeskPreset('sunset', 'Gün Batımı', Color(0xFF140C09),
         Color(0xFF251610), Color(0xFFEA6A2E)),
+    DarkdeskPreset('indigo', 'İndigo', Color(0xFF0A0B1A),
+        Color(0xFF14172E), Color(0xFF6366F1)),
+    DarkdeskPreset('sapphire', 'Safir', Color(0xFF06101F),
+        Color(0xFF0E1C33), Color(0xFF2563EB)),
+    DarkdeskPreset('arctic', 'Kutup', Color(0xFF0A1116),
+        Color(0xFF131F27), Color(0xFF38BDF8)),
+    DarkdeskPreset('teal', 'Turkuaz', Color(0xFF041412),
+        Color(0xFF0B2420), Color(0xFF0D9488)),
+    DarkdeskPreset('forest', 'Orman', Color(0xFF0A1109),
+        Color(0xFF141F12), Color(0xFF4D9A45)),
+    DarkdeskPreset('lime', 'Misket', Color(0xFF0E1205),
+        Color(0xFF1B210D), Color(0xFF6E9E12)),
+    DarkdeskPreset('gold', 'Altın', Color(0xFF100D05),
+        Color(0xFF1F1A0C), Color(0xFFB8901F)),
+    DarkdeskPreset('copper', 'Bakır', Color(0xFF130D0A),
+        Color(0xFF231812), Color(0xFFC0704A)),
+    DarkdeskPreset('coffee', 'Kahve', Color(0xFF110D0B),
+        Color(0xFF201915), Color(0xFFA67C5B)),
+    DarkdeskPreset('ruby', 'Yakut', Color(0xFF140509),
+        Color(0xFF250B12), Color(0xFFBE123C)),
+    DarkdeskPreset('lava', 'Lav', Color(0xFF130706),
+        Color(0xFF240F0C), Color(0xFFDC2626)),
+    DarkdeskPreset('coral', 'Mercan', Color(0xFF140B0B),
+        Color(0xFF251616), Color(0xFFEF6461)),
+    DarkdeskPreset('magenta', 'Macenta', Color(0xFF120616),
+        Color(0xFF210D28), Color(0xFFC026D3)),
+    DarkdeskPreset('lavender', 'Lavanta', Color(0xFF100E17),
+        Color(0xFF1D1A29), Color(0xFF9D8BD9)),
+    DarkdeskPreset('plum', 'Erik', Color(0xFF110811),
+        Color(0xFF20101F), Color(0xFFA23B8E)),
+    DarkdeskPreset('wine', 'Şarap', Color(0xFF12070B),
+        Color(0xFF200E15), Color(0xFF9F2D4F)),
+    DarkdeskPreset('steel', 'Çelik', Color(0xFF0C1014),
+        Color(0xFF171D24), Color(0xFF5B7C99)),
+    DarkdeskPreset('carbon', 'Karbon', Color(0xFF090909),
+        Color(0xFF161616), Color(0xFF6B7280)),
+    DarkdeskPreset('nebula', 'Nebula', Color(0xFF0B0814),
+        Color(0xFF17112A), Color(0xFF7C3AED)),
+    DarkdeskPreset('matrix', 'Matrix', Color(0xFF000802),
+        Color(0xFF07140A), Color(0xFF15A34A)),
   ];
 
   static DarkdeskPreset? selected() {
@@ -64,6 +104,9 @@ class DarkdeskTheme {
     final base = MyTheme.darkTheme;
     final rounded =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+    final cardShape = RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: Colors.white10));
     final switchColor = MaterialStateProperty.resolveWith<Color?>((states) =>
         states.contains(MaterialState.selected) ? p.accent : null);
     return base.copyWith(
@@ -78,7 +121,7 @@ class DarkdeskTheme {
         elevation: 0,
         shadowColor: Colors.transparent,
       ),
-      cardTheme: CardTheme(color: p.surface, elevation: 0, shape: rounded),
+      cardTheme: CardTheme(color: p.surface, elevation: 0, shape: cardShape),
       bottomNavigationBarTheme:
           BottomNavigationBarThemeData(backgroundColor: p.surface),
       colorScheme: base.colorScheme.copyWith(
@@ -101,6 +144,73 @@ class DarkdeskTheme {
                 : null),
       ),
       radioTheme: base.radioTheme.copyWith(fillColor: switchColor),
+    );
+  }
+
+  /// The preset in effect for this context, null in light or stock dark mode.
+  static DarkdeskPreset? of(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? selected() : null;
+
+  static BoxDecoration hero(BuildContext context) {
+    final p = of(context);
+    final accent = p?.accent ?? MyTheme.accent;
+    final surface = p?.surface ?? const Color(0xFF24252B);
+    return BoxDecoration(
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: Colors.white24),
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color.lerp(Colors.black, accent, 0.8)!,
+          Color.lerp(surface, accent, 0.22)!,
+        ],
+      ),
+    );
+  }
+
+  static Widget iconTile(BuildContext context, IconData icon) {
+    final accent = Theme.of(context).colorScheme.secondary;
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: accent.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, size: 20, color: accent),
+    );
+  }
+
+  /// Puts the tiles of a settings section into a rounded card.
+  static AbstractSettingsSection section(
+      BuildContext context, AbstractSettingsSection section) {
+    if (of(context) == null || section is! SettingsSection) return section;
+    final title = section.title;
+    return CustomSettingsSection(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: of(context)!.accent,
+                  fontWeight: FontWeight.bold,
+                ),
+                child: title,
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: SettingsSection(tiles: section.tiles),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
