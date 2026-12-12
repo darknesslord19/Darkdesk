@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:settings_ui/settings_ui.dart';
 
 import 'common.dart';
+import 'consts.dart';
 import 'models/platform_model.dart';
 
 const String kOptionDarkdeskTheme = 'darkdesk-theme';
@@ -227,4 +228,117 @@ class DarkdeskTheme {
       dividerColor: Colors.white12,
     );
   }
+}
+
+/// Theme picker that slides up from the bottom, so the settings list stays short.
+void showDarkdeskThemeDrawer(BuildContext context, VoidCallback onChanged) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) {
+      final selected = DarkdeskTheme.selected()?.id ?? 'none';
+
+      Future<void> apply(ThemeMode mode, [String? id]) async {
+        Navigator.of(sheetContext).pop();
+        await MyTheme.changeDarkMode(mode);
+        if (id != null) await DarkdeskTheme.select(id);
+        onChanged();
+      }
+
+      Widget swatch(DarkdeskPreset? p) {
+        final accent = p?.accent ?? MyTheme.accent;
+        final active = selected == (p?.id ?? 'none');
+        return InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => apply(ThemeMode.dark, p?.id ?? 'none'),
+          child: Column(children: [
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.bottomCenter,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: p?.surface ?? const Color(0xFF24252B),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                    width: 2, color: active ? accent : Colors.white24),
+              ),
+              child: Container(
+                height: 9,
+                decoration: BoxDecoration(
+                  color: accent,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(p?.name ?? 'Klasik',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10)),
+          ]),
+        );
+      }
+
+      return DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.55,
+        maxChildSize: 0.92,
+        builder: (context, controller) => Material(
+          color: Theme.of(context).cardColor,
+          borderRadius:
+              const BorderRadius.vertical(top: Radius.circular(28)),
+          child: ListView(
+            controller: controller,
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              const Text('Temalar',
+                  style:
+                      TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              Wrap(spacing: 8, children: [
+                for (final m in const [
+                  (ThemeMode.light, 'Light'),
+                  (ThemeMode.dark, 'Dark'),
+                  (ThemeMode.system, 'Follow System'),
+                ])
+                  ChoiceChip(
+                    label: Text(translate(m.$2)),
+                    selected: MyTheme.getThemeModePreference() == m.$1,
+                    onSelected: isOptionFixed(kCommConfKeyTheme)
+                        ? null
+                        : (_) => apply(m.$1),
+                  ),
+              ]),
+              const SizedBox(height: 14),
+              GridView.count(
+                crossAxisCount: 4,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                childAspectRatio: 0.9,
+                children: [
+                  swatch(null),
+                  for (final p in DarkdeskTheme.presets) swatch(p),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
