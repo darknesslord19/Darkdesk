@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 
 import '../../common.dart';
 import '../../darkdesk_theme.dart';
+import '../../darkdesk_peer_sheet.dart';
 import '../../common/formatter/id_formatter.dart';
 import '../../models/peer_model.dart';
 import '../../models/platform_model.dart';
@@ -32,12 +33,15 @@ class _PeerCard extends StatefulWidget {
   final PeerTabIndex tab;
   final Function(BuildContext, String) connect;
   final PopupMenuEntryBuilder popupMenuEntryBuilder;
+  final Future<List<MenuEntryBase<String>>> Function(BuildContext)
+      menuEntriesBuilder;
 
   const _PeerCard(
       {required this.peer,
       required this.tab,
       required this.connect,
       required this.popupMenuEntryBuilder,
+      required this.menuEntriesBuilder,
       Key? key})
       : super(key: key);
 
@@ -575,6 +579,12 @@ class _PeerCardState extends State<_PeerCard>
   /// Show the peer menu and handle user's choice.
   /// User might remove the peer or send a file to the peer.
   void _showPeerMenu(String id) async {
+    if (isAndroid && DarkdeskTheme.of(context) != null) {
+      final entries = await super.widget.menuEntriesBuilder(context);
+      if (!mounted) return;
+      showDarkdeskPeerSheet(context, super.widget.peer, entries);
+      return;
+    }
     await mod_menu.showMenu(
       context: context,
       position: _menuPos,
@@ -604,6 +614,7 @@ abstract class BasePeerCard extends StatelessWidget {
       connect: (BuildContext context, String id) =>
           connectInPeerTab(context, peer, tab),
       popupMenuEntryBuilder: _buildPopupMenuEntry,
+      menuEntriesBuilder: _buildMenuItems,
     );
   }
 
