@@ -25,6 +25,7 @@ import 'package:window_manager/window_manager.dart';
 
 import 'common.dart';
 import 'consts.dart';
+import 'darkdesk_theme.dart';
 import 'mobile/pages/home_page.dart';
 import 'mobile/pages/server_page.dart';
 import 'mobile/widgets/deploy_dialog.dart';
@@ -362,7 +363,7 @@ void _runApp(
       debugShowCheckedModeBanner: false,
       title: title,
       theme: MyTheme.lightTheme,
-      darkTheme: MyTheme.darkTheme,
+      darkTheme: DarkdeskTheme.current(),
       themeMode: themeMode,
       home: home,
       localizationsDelegates: const [

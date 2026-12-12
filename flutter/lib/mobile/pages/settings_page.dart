@@ -15,6 +15,7 @@ import '../../common.dart';
 import '../../common/widgets/dialog.dart';
 import '../../common/widgets/login.dart';
 import '../../consts.dart';
+import '../../darkdesk_theme.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
 import '../widgets/deploy_dialog.dart';
@@ -734,6 +735,8 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final hideSecuritySettings =
         bind.mainGetBuildinOption(key: kOptionHideSecuritySetting) == 'Y';
     final settings = SettingsList(
+      brightness: Theme.of(context).brightness,
+      darkTheme: DarkdeskTheme.settings(),
       sections: [
         customClientSection,
         if (!bind.isDisableAccount())
@@ -1178,6 +1181,7 @@ void showLanguageSettings(OverlayDialogManager dialogManager) async {
 
 void showThemeSettings(OverlayDialogManager dialogManager) async {
   var themeMode = MyTheme.getThemeModePreference();
+  var preset = DarkdeskTheme.selected()?.id ?? 'none';
 
   dialogManager.show((setState, close, context) {
     setTheme(v) {
@@ -1190,6 +1194,18 @@ void showThemeSettings(OverlayDialogManager dialogManager) async {
       }
     }
 
+    setPreset(String? v) async {
+      if (v == null) return;
+      setState(() {
+        preset = v;
+        themeMode = ThemeMode.dark;
+      });
+      await MyTheme.changeDarkMode(ThemeMode.dark);
+      await DarkdeskTheme.select(v);
+      HomePage.homeKey.currentState?.refreshPages();
+      Future.delayed(Duration(milliseconds: 200), close);
+    }
+
     final isOptFixed = isOptionFixed(kCommConfKeyTheme);
     return CustomAlertDialog(
       content: Column(children: [
@@ -1198,7 +1214,20 @@ void showThemeSettings(OverlayDialogManager dialogManager) async {
         getRadio(Text(translate('Dark')), ThemeMode.dark, themeMode,
             isOptFixed ? null : setTheme),
         getRadio(Text(translate('Follow System')), ThemeMode.system, themeMode,
-            isOptFixed ? null : setTheme)
+            isOptFixed ? null : setTheme),
+        const Divider(),
+        getRadio(Text('Klasik Koyu'), 'none', preset,
+            isOptFixed ? null : setPreset),
+        for (final p in DarkdeskTheme.presets)
+          getRadio(
+              Row(children: [
+                CircleAvatar(radius: 8, backgroundColor: p.accent),
+                const SizedBox(width: 8),
+                Flexible(child: Text(p.name)),
+              ]),
+              p.id,
+              preset,
+              isOptFixed ? null : setPreset),
       ]),
     );
   }, backDismiss: true, clickMaskDismiss: true);
@@ -1275,7 +1304,10 @@ class __DisplayPageState extends State<_DisplayPage> {
         title: Text(translate('Display Settings')),
         centerTitle: true,
       ),
-      body: SettingsList(sections: [
+      body: SettingsList(
+          brightness: Theme.of(context).brightness,
+          darkTheme: DarkdeskTheme.settings(),
+          sections: [
         SettingsSection(
           tiles: [
             _getPopupDialogRadioEntry(

@@ -577,15 +577,19 @@ class MyTheme {
   );
 
   static ThemeMode getThemeModePreference() {
-    return themeModeFromString(bind.mainGetLocalOption(key: kCommConfKeyTheme));
+    final value = bind.mainGetLocalOption(key: kCommConfKeyTheme);
+    if (value.isEmpty && (isAndroid || isIOS)) return ThemeMode.dark;
+    return themeModeFromString(value);
   }
 
   static Future<void> changeDarkMode(ThemeMode mode) async {
     Get.changeThemeMode(mode);
     if (desktopType == DesktopType.main || isAndroid || isIOS || isWeb) {
       if (mode == ThemeMode.system) {
+        // An empty value means "not chosen yet" on mobile.
         await bind.mainSetLocalOption(
-            key: kCommConfKeyTheme, value: defaultOptionTheme);
+            key: kCommConfKeyTheme,
+            value: (isAndroid || isIOS) ? 'system' : defaultOptionTheme);
       } else {
         await bind.mainSetLocalOption(
             key: kCommConfKeyTheme, value: mode.toShortString());
